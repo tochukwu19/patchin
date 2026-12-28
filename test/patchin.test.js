@@ -454,6 +454,24 @@ describe('the preview', { concurrency: 6 }, () => {
     }
   });
 
+  test('a site that hangs up on a connection it kept open: asked again, but nothing is sent twice', async (t) => {
+    const used = new WeakSet();
+    const posts = [];
+    const s = await site(t, { '/': (req, res) => {
+      if (used.has(req.socket)) return req.socket.destroy();
+      used.add(req.socket);
+      if (req.method === 'POST') posts.push(req.url);
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end(HOME);
+    } });
+    const p = await preview(t, project({ 'src/a.js': '1' }), [s.url]);
+    for (let i = 0; i < 6; i++) assert.equal((await p.get('/')).status, 200);
+    for (let i = 0; i < 3; i++) assert.equal((await p.get(`/?post=${i}`, { method: 'POST', body: 'a=1' })).status, 200);
+    assert.deepEqual(posts, ['/?post=0', '/?post=1', '/?post=2']);
+    // The same between cloudflared and the preview: this end must not be the first to hang up.
+    assert.equal((await p.get('/')).headers['keep-alive'], 'timeout=120');
+  });
+
   test('a dead site gives a page that says so', async (t) => {
     const s = await site(t, { '/gone': (req, res) => res.destroy() });
     const p = await preview(t, project({ 'src/a.js': '1' }), [s.url]);
