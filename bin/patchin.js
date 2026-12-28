@@ -178,10 +178,12 @@ async function preview(cwd, positionals, values) {
     // Safari asks the system, and older systems don't know *.localhost names.
     if (!await dns.lookup(server.host).catch(() => null)) log(`Safari   http://localhost:${server.port}${at}   (without logins)`);
     if (values.tunnel) {
-      const tunnel = await startTunnel(server.port, { onStop: () => log(`! The public link has stopped working (cloudflared quit). Restart ${NAME} for a new one.`) });
+      const tunnel = await startTunnel(server.port, {
+        onLink: (host) => server.allow(host),
+        onStop: () => log(`! The public link has stopped working (cloudflared quit). Restart ${NAME} for a new one.`),
+      });
       closers.push(() => tunnel.close());
-      server.allow(new URL(tunnel.url).host);
-      log(`Public   ${tunnel.url}${at}\n         Anyone with the link can look, while this runs. Logins don't work on it, nor most forms.`);
+      log(`Public   ${tunnel.url}${at}${tunnel.works ? '' : '\n         It may take a minute to start working.'}\n         Anyone with the link can look, while this runs. Logins don't work on it, nor most forms.`);
     }
     log('\nIt reloads when you save. Forms and logins are real: they reach the site. Ctrl-C stops it.\n');
   } catch (err) {

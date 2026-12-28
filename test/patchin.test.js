@@ -14,6 +14,7 @@ import { localCookie, localName } from '../lib/server.js';
 
 const BIN = fileURLToPath(new URL('../bin/patchin.js', import.meta.url));
 const CLOUDFLARED = fileURLToPath(new URL('./fake-cloudflared.mjs', import.meta.url));
+const FAKE_NET = `--import=${new URL('./fake-net.mjs', import.meta.url)}`;
 fs.chmodSync(CLOUDFLARED, 0o755);
 
 const made = [];
@@ -56,7 +57,7 @@ const live = new Set();
 process.on('exit', () => live.forEach((c) => c.kill('SIGKILL')));
 
 function start(cwd, args, env = {}) {
-  const child = spawn(process.execPath, [BIN, ...args], { cwd, env: { ...process.env, PATCHIN_CLOUDFLARED: CLOUDFLARED, ...env } });
+  const child = spawn(process.execPath, [BIN, ...args], { cwd, env: { ...process.env, PATCHIN_CLOUDFLARED: CLOUDFLARED, ...(args.includes('--tunnel') && { NODE_OPTIONS: FAKE_NET }), ...env } });
   live.add(child);
   const p = { child, out: '' };
   child.stdout.on('data', (d) => (p.out += d));
@@ -824,10 +825,36 @@ describe('starting and stopping', { concurrency: 6 }, () => {
     assert.equal(s.seen.at(-1).headers.cookie, 'a=1');
   });
 
+  test('--tunnel: the link is shown once it works, and nothing here asks for it too early', { skip }, async (t) => {
+    const s = await site(t);
+    const dir = project({ 'src/a.js': '1' });
+    const log = path.join(dir, 'net.log');
+    const p = await preview(t, dir, [s.url, '--tunnel'], { FAKE_NET_LOG: log });
+    assert.match(p.out, /Public +https:\S+\n +Anyone/);
+    // Both of the name's servers have it, and the link answered, before it was printed.
+    const steps = fs.readFileSync(log, 'utf8').trim().split('\n');
+    assert.deepEqual(steps.slice(-2), ['192.0.2.2 knows fake-quick-words.trycloudflare.com', '200 from 192.0.2.9']);
+    assert.equal(steps.filter((l) => /^530/.test(l)).length, 1);
+    assert.ok(!steps.some((l) => /^asked the system/.test(l)), steps.join('\n'));
+
+    // Ctrl-C while it waits takes cloudflared down too.
+    const pids = path.join(dir, 'pid');
+    const waits = start(dir, [s.url, '--tunnel', '--port', '0'], { FAKE_NET: 'never', FAKE_CLOUDFLARED_PID: pids });
+    await until(() => fs.existsSync(pids) && /Open/.test(waits.out), 'cloudflared to start');
+    await new Promise((r) => setTimeout(r, 300));
+    assert.doesNotMatch(waits.out, /Public/);
+    waits.child.kill('SIGINT');
+    assert.equal(await waits.done, 0);
+    const pid = Number(fs.readFileSync(pids, 'utf8'));
+    await until(() => { try { process.kill(pid, 0); return false; } catch { return true; } }, 'cloudflared to stop');
+  });
+
   test('--tunnel: a warning if it stops, and what to do if it can\'t start', { skip }, async (t) => {
     const s = await site(t);
     const dir = project({ 'src/a.js': '1' });
-    const dies = await preview(t, dir, [s.url, '--tunnel'], { FAKE_CLOUDFLARED_DIES: '1' });
+    // On a network where the link can't be checked, it's printed anyway, with a word about it.
+    const dies = await preview(t, dir, [s.url, '--tunnel'], { FAKE_CLOUDFLARED_DIES: '1', FAKE_NET: 'blocked' });
+    assert.match(dies.out, /Public +https:\S+\n +It may take a minute to start working\.\n +Anyone/);
     await until(() => /! The public link has stopped working/.test(dies.out), 'the warning');
     assert.equal((await dies.get('/')).status, 200, 'the local preview carries on');
 

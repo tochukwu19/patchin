@@ -3,6 +3,7 @@
 // cloudflared does (on stderr, in a box) and stays up until killed.
 // FAKE_CLOUDFLARED_FAIL=1 exits instead, like cloudflared does when it can't reach Cloudflare.
 // FAKE_CLOUDFLARED_DIES=1 stops shortly after the link is up.
+// FAKE_CLOUDFLARED_PID=<file> gets its process id.
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -21,5 +22,6 @@ INF |  Your quick Tunnel has been created! Visit it at (it may take some time to
 INF |  https://fake-quick-words.trycloudflare.com                                                |
 INF +--------------------------------------------------------------------------------------------+
 `);
+if (process.env.FAKE_CLOUDFLARED_PID) fs.writeFileSync(process.env.FAKE_CLOUDFLARED_PID, String(process.pid));
 setInterval(() => {}, 1000);
 if (process.env.FAKE_CLOUDFLARED_DIES) setTimeout(() => process.exit(1), 300);
