@@ -6,6 +6,8 @@ Some sites you can't run on your machine: Webflow, Squarespace, a client's CMS. 
 real site at a local address with your JavaScript and CSS in it, and reloads when you save. The
 live site isn't touched, and nobody else sees your code.
 
+Put your files in a `src/` folder, and from the folder above it:
+
 ```bash
 patchin example.webflow.io
 ```
@@ -22,13 +24,15 @@ Open     http://example-webflow-io.localhost:4173/
 
 ## Install
 
-Node 22 or newer. It isn't on npm yet, so from a copy of this folder:
+With Node 22 or newer:
 
 ```bash
-npm install -g .
+npm install -g patchin
 ```
 
-For `--tunnel` you also need cloudflared (free, no account): `brew install cloudflared`.
+For `--tunnel` you also need
+[cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+(free, no account). On a Mac: `brew install cloudflared`.
 
 ## Fixing code that's already on the site
 

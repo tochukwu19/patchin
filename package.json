@@ -1,7 +1,6 @@
 {
   "name": "patchin",
   "version": "0.3.0",
-  "private": true,
   "description": "Your local code on a real site you can't run yourself: open any site with your JS and CSS in it, reloading on save.",
   "keywords": [
     "local development",
@@ -34,7 +33,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:browsers": "node test/browsers.mjs"
+    "test:browsers": "node test/browsers.mjs",
+    "prepublishOnly": "npm test"
   },
   "engines": {
     "node": ">=22"
