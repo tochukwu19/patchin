@@ -1,0 +1,45 @@
+{
+  "name": "patchin",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Your local code on a real site you can't run yourself: open any site with your JS and CSS in it, reloading on save.",
+  "keywords": [
+    "local development",
+    "live reload",
+    "proxy",
+    "preview",
+    "webflow",
+    "squarespace",
+    "wordpress",
+    "custom code",
+    "esbuild",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Tochukwu Onwunali",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tochukwu19/patchin.git"
+  },
+  "bugs": "https://github.com/tochukwu19/patchin/issues",
+  "homepage": "https://github.com/tochukwu19/patchin#readme",
+  "type": "module",
+  "bin": {
+    "patchin": "bin/patchin.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:browsers": "node test/browsers.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2"
+  }
+}
