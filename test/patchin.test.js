@@ -294,7 +294,8 @@ describe('the preview', { concurrency: 6 }, () => {
     await until(async () => /twice/.test(await served('analytics.js')), 'the rebuild');
     assert.equal(after(await served('analytics.js'), 'four + typeof track'), '4undefined');
     write(dir, { 'src/analytics.js': analytics });
-    await until(async () => !/twice/.test(await served('analytics.js')), 'the rebuild');
+    // (A save can be caught halfway, as an empty file: wait for the whole one.)
+    await until(async () => /^(?!.*twice).*class Menu/s.test(await served('analytics.js')), 'the rebuild');
     assert.equal(after(await served('analytics.js'), uses), '1,1,false,1');
 
     assert.equal((await run(dir, ['build'])).code, 0);
@@ -728,7 +729,8 @@ describe('starting and stopping', { concurrency: 6 }, () => {
     for (const bad of ['abc', '99999', '-1']) assert.equal((await run(dir, [s.url, `--port=${bad}`])).code, 1);
   });
 
-  test('Ctrl-C stops everything', async (t) => {
+  // On Windows, one program can't send another a Ctrl-C: it can only end it.
+  test('Ctrl-C stops everything', { skip: process.platform === 'win32' && 'no way to send it on Windows' }, async (t) => {
     const s = await site(t);
     const p = await preview(t, project({ 'src/a.js': '1' }), [s.url]);
     p.child.kill('SIGINT');
@@ -756,7 +758,7 @@ describe('starting and stopping', { concurrency: 6 }, () => {
     const dir = project({ 'src/a.js': '1' });
     const log = path.join(dir, 'cf.log');
     const p = await preview(t, dir, [`${s.url}/about`, '--tunnel'], { FAKE_CLOUDFLARED_LOG: log });
-    assert.match(p.out, /Public +https:\/\/fake-quick-words\.trycloudflare\.com\/about\n +Anyone with the link can look, while this runs\. Logins and forms don't work on it\./);
+    assert.match(p.out, /Public +https:\/\/fake-quick-words\.trycloudflare\.com\/about\n +Anyone with the link can look, while this runs\. Logins don't work on it, nor most forms\./);
     assert.equal(fs.readFileSync(log, 'utf8'), `tunnel --no-autoupdate --url http://127.0.0.1:${p.port}\n`);
 
     const host = 'fake-quick-words.trycloudflare.com';
@@ -767,6 +769,9 @@ describe('starting and stopping', { concurrency: 6 }, () => {
     assert.match(door.text, /Don't type passwords/);
     assert.doesNotMatch(door.text, /<b>|__patchin\/a\.js/);
     assert.equal(door.headers['content-security-policy'], "frame-ancestors 'none'");
+    // "The real site" is the real site, whatever address someone made up.
+    for (const url of ['/about', '//evil.example/login', '/\\evil.example', '/@evil.example']) assert.ok((await open(url)).text.includes(`<a href="${s.url}${url}">Go to the real site`), url);
+    assert.equal((await open('http://evil.example/')).status, 400);
     const [, action] = door.text.match(/<form method="post" action="([^"]+)">/);
     assert.equal((await open('/__patchin/a.js', { headers: { accept: '*/*' } })).status, 403);
     assert.equal(s.seen.length, before, 'the site hears nothing before the button');

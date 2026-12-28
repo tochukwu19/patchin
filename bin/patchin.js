@@ -27,7 +27,7 @@ Without files, it uses what it finds: everything in src/ on every page, src/page
                              --replace src/site.js=site.min.js
                              (pull works this out for you)
   --tunnel                   also a public https link, for phones and sharing: to look, without logins
-                             or forms (needs cloudflared)
+                             or most forms (needs cloudflared)
   --port <number>            default 4173
   --save                     remember this in ${CONFIG_FILE}
   -v, --version   -h, --help
@@ -181,7 +181,7 @@ async function preview(cwd, positionals, values) {
       const tunnel = await startTunnel(server.port, { onStop: () => log(`! The public link has stopped working (cloudflared quit). Restart ${NAME} for a new one.`) });
       closers.push(() => tunnel.close());
       server.allow(new URL(tunnel.url).host);
-      log(`Public   ${tunnel.url}${at}\n         Anyone with the link can look, while this runs. Logins and forms don't work on it.`);
+      log(`Public   ${tunnel.url}${at}\n         Anyone with the link can look, while this runs. Logins don't work on it, nor most forms.`);
     }
     log('\nIt reloads when you save. Forms and logins are real: they reach the site. Ctrl-C stops it.\n');
   } catch (err) {
