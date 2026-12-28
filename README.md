@@ -137,10 +137,10 @@ Leave the `<script>` and `<style>` tags themselves out of your files.
 - **Source maps** are on, so errors in your code point at your own files.
 - **Forms and logins are real.** They go to the site, so a form you send is really sent.
 - **`--tunnel`** adds a public https link, to look at the preview on a phone or show it to a colleague.
-  It works until you stop. Whoever opens it first sees a page saying it's a preview and not the real
-  site. Logins don't work on it, and neither do forms that send to the site itself, so test those on
-  your own computer. Forms that a page's scripts send to another address, as Webflow's do, can still
-  really send.
+  It works until you stop. Everyone who opens it sees a page first, saying it's a preview and not the
+  real site. Logins don't work on it, and neither do forms that send to the site itself, so test those
+  on your own computer. Forms that a page's scripts send to another address, as Webflow's do, can
+  still really send. (Not tried on Windows yet.)
 
 Only your computer can open the preview, unless you use `--tunnel`. Each site gets its own
 `….localhost` address so that one site's cookies never reach another. Plain `localhost` works too,
