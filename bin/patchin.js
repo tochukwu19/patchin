@@ -11,7 +11,7 @@ import { startTunnel } from '../lib/tunnel.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-const HELP = `${NAME} ${version}: your local code, on the real site
+const HELP = `${NAME} ${version}: a dev server for sites that don't have one
 
   ${NAME} <url> [files...]     open the site with your code in it; reloads when you save
   ${NAME}                      the same, using ${CONFIG_FILE}

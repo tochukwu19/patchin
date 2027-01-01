@@ -1,7 +1,7 @@
 {
   "name": "patchin",
   "version": "0.3.0",
-  "description": "Your local code on a real site you can't run yourself: open any site with your JS and CSS in it, reloading on save.",
+  "description": "A dev server for sites that don't have one. Write CSS and JS in your own editor and see it on the real site, before you publish.",
   "keywords": [
     "local development",
     "live reload",
@@ -21,7 +21,7 @@
     "url": "git+https://github.com/tochukwu19/patchin.git"
   },
   "bugs": "https://github.com/tochukwu19/patchin/issues",
-  "homepage": "https://github.com/tochukwu19/patchin#readme",
+  "homepage": "https://patchin.tochukwu.dev",
   "type": "module",
   "bin": {
     "patchin": "bin/patchin.js"

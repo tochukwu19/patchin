@@ -1,10 +1,12 @@
 # Patchin
 
-Your local code, on the real site.
+**A dev server for sites that don't have one.**
 
-Some sites you can't run on your machine: Webflow, Squarespace, a client's CMS. Patchin opens the
-real site at a local address with your JavaScript and CSS in it, and reloads when you save. The
-live site isn't touched, and nobody else sees your code.
+Write CSS and JavaScript in your own editor and see it on the real site, before you publish. Patchin
+is for Webflow, Squarespace, a client's CMS and other sites you can't run on your machine. It opens
+the real site at a local address with your code in it, and updates when you save.
+
+Try it on its own site: [patchin.tochukwu.dev](https://patchin.tochukwu.dev)
 
 Put your files in a `src/` folder, and from the folder above it:
 
